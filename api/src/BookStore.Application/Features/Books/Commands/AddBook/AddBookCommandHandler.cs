@@ -20,7 +20,10 @@ internal sealed class AddBookCommandHandler(
         var duplicate = await books.FindDuplicateAsync(command.OpenLibraryKey.Trim(), isbn, cancellationToken);
         if (duplicate is not null)
         {
-            throw new ConflictException($"'{duplicate.Title}' is already in the store.");
+            // Titles are not unique, so say which book clashed.
+            var isbnPart = duplicate.Isbn is null ? string.Empty : $", ISBN {duplicate.Isbn}";
+            throw new ConflictException(
+                $"'{duplicate.Title}' by {duplicate.Author}{isbnPart} is already in the store.");
         }
 
         var book = Book.Create(

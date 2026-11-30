@@ -37,7 +37,8 @@ public sealed class AddBookTests : IAsyncLifetime
     {
         await _app.AddBookDirectly("/works/OL1W", "Dune (other record)", isbn: "9780441172719");
 
-        await Assert.ThrowsAsync<ConflictException>(() => _app.Send(ValidCommand()));
+        var ex = await Assert.ThrowsAsync<ConflictException>(() => _app.Send(ValidCommand()));
+        Assert.Equal("'Dune (other record)' by Some Author, ISBN 9780441172719 is already in the store.", ex.Message);
     }
 
     [Theory]
