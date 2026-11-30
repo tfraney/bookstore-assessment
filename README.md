@@ -11,6 +11,11 @@ You search **Open Library** to find a book, pick a result, add the store's own d
 (genre, price, stock), and the API saves it to **SQLite**. From then on the book lives only
 in the store's database, and Open Library is never called for it again.
 
+> **How this was built:** I built this with an AI coding assistant (Claude). I set the architecture
+> and the trade-offs, reviewed every change, and asked for revisions where I wanted a different
+> structure (for example, grouping the backend by feature and adding the EF Core repository). I'm
+> happy to walk through any part of the code or change it live.
+
 ---
 
 ## Running it
