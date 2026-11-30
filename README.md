@@ -104,25 +104,40 @@ Every response has an `X-Correlation-ID` header, and every problem body has a `c
 
 ```
 api/src
-├── BookStore.Domain           Book entity and Genre. No dependencies.
-├── BookStore.Application      Use cases. Depends on Domain only (+ EF Core abstractions, see trade-offs).
-│   ├── Abstractions/          Ports: ISender/mediator, IBookStoreDbContext, IBookStatistics, IBookCatalog
-│   ├── Common/                Pipeline behaviors (logging, validation), exceptions, PagedResult
-│   └── Features/              ← one folder per use case
-│       ├── Books/AddBook/         AddBookCommand + Validator + Handler
-│       ├── Books/GetBooks/        GetBooksQuery + Validator + Handler
-│       ├── Books/GetBookById/  Books/UpdateBook/  Books/DeleteBook/  Books/GetGenreCounts/
-│       └── Catalog/SearchCatalog/
-├── BookStore.Infrastructure   Adapters: EF Core DbContext, migrations, seeder, raw SQL, Open Library HTTP client
-└── BookStore.Api              Composition root: minimal API endpoints, problem details, Serilog, correlation IDs
+├── BookStore.Domain                 No dependencies.
+│   └── Books/                       Book entity, Genre, BibliographicInfo
+├── BookStore.Application            Use cases. Depends on Domain only (no EF Core, no HTTP).
+│   ├── Abstractions/Messaging/      The mediator: ISender, ICommand/IQuery, handlers, pipeline behaviors
+│   ├── Common/                      Logging + validation behaviors, exceptions, PagedResult
+│   └── Features/
+│       ├── Books/
+│       │   ├── IBookRepository.cs   Persistence port owned by the feature
+│       │   ├── Commands/            AddBook/  UpdateBook/  DeleteBook/   (command + validator + handler)
+│       │   ├── Queries/             GetBooks/  GetBookById/  GetGenreCounts/
+│       │   └── Common/              BookResponse, shared store-field rules
+│       └── Catalog/
+│           ├── IBookCatalog.cs      External catalog port + CatalogUnavailableException
+│           └── Queries/             SearchCatalog/
+├── BookStore.Infrastructure         Adapters, grouped by the feature they serve
+│   ├── Books/                       BookRepository (EF Core + the raw SQL query), BookConfiguration
+│   ├── Catalog/OpenLibrary/         OpenLibraryClient, wire DTOs, options
+│   └── Persistence/                 BookStoreDbContext, migrations, seeder
+└── BookStore.Api                    Composition root: endpoints per feature, problem details, Serilog, correlation IDs
 ```
 
 The **layers** set the direction of dependencies: Api → Infrastructure → Application → Domain.
-Infrastructure implements the ports that Application declares. The **slices** organize the inside
-of the Application layer: everything one use case needs (its request, validation rules and handler)
-sits in one folder, so you can add or change a feature without touching shared "Services",
-"Validators" or "DTOs" folders. Code shared across slices is limited to what is truly shared:
+The **features** organize the inside of each layer: Books and Catalog appear as folders in Domain,
+Application and Infrastructure, so everything about one feature is easy to find, while the project
+boundaries still stop the core from depending on EF Core or HTTP.
+
+Inside Application, each use case is a slice: its request, validation rules and handler sit in one
+folder under `Commands/` or `Queries/`. The feature owns its ports (`IBookRepository`, `IBookCatalog`),
+and Infrastructure implements them. Code shared across slices is limited to what is truly shared:
 the `BookResponse` shape and the price, stock and description rules used by both AddBook and UpdateBook.
+
+The handlers *are* the application services, so there is no separate `BookService` layer between a
+handler and the domain; it would only forward calls. Business rules that belong to a book (non-negative
+price and stock, which fields can change) live on the `Book` entity itself.
 
 ### Where to find things
 
@@ -131,10 +146,11 @@ the `BookResponse` shape and the price, stock and description rules used by both
   run in order (logging, then validation). I chose it over MediatR to avoid MediatR's commercial
   licence and to keep the mechanism small enough to read in one sitting.
 - **Hand-written SQL query:** books grouped by genre with a count per genre, in
-  [`Infrastructure/Persistence/BookStatistics.cs`](api/src/BookStore.Infrastructure/Persistence/BookStatistics.cs).
+  `BookRepository.CountByGenreAsync` in
+  [`Infrastructure/Books/BookRepository.cs`](api/src/BookStore.Infrastructure/Books/BookRepository.cs).
   It's exposed as `GET /api/books/genres` and drives the counts in the header's genre filter.
 - **Open Library integration:** the `IBookCatalog` port in
-  [`Application/Abstractions/Catalog`](api/src/BookStore.Application/Abstractions/Catalog/IBookCatalog.cs), implemented by
+  [`Application/Features/Catalog/IBookCatalog.cs`](api/src/BookStore.Application/Features/Catalog/IBookCatalog.cs), implemented by
   [`Infrastructure/Catalog/OpenLibrary/OpenLibraryClient.cs`](api/src/BookStore.Infrastructure/Catalog/OpenLibrary/OpenLibraryClient.cs).
   It uses a typed `HttpClient` with a User-Agent and the standard resilience handler (overall timeout
   plus one retry for transient errors). Any failure becomes `CatalogUnavailableException`, which maps to 503.
@@ -203,13 +219,13 @@ assessment has no routing, so I kept the state in one service.
 
 ## Decisions and trade-offs
 
-- **EF Core in the Application layer.** Handlers use `IBookStoreDbContext` (a `DbSet<Book>`) instead
-  of a repository per use case. DbContext already is a unit of work and DbSet already is a repository, and
-  each slice can shape its own query (projection, paging, `AsNoTracking`). The cost is a package reference
-  from Application to EF Core. That's a common, deliberate compromise. A strict alternative would put
-  query objects behind interfaces per slice.
-- **Raw SQL behind a port.** Hand-written SQL is specific to the database, so it lives in Infrastructure
-  behind `IBookStatistics`, and the slice that uses it stays database-agnostic.
+- **A repository per feature, not a generic one.** `IBookRepository` exposes what the Books use cases
+  need (get, list with criteria, find duplicate, genre counts, add, remove, save) rather than a generic
+  `IRepository<T>`. That keeps EF Core out of the Application layer and makes the handlers easy to test,
+  at the cost of adding a repository method when a new query shape is needed. Queries map entities to
+  `BookResponse` in the handler; with a larger model I'd add projection-specific read methods.
+- **Raw SQL inside the repository.** Hand-written SQL is specific to the database, so it lives in
+  Infrastructure (`BookRepository.CountByGenreAsync`), and the slice that uses it stays database-agnostic.
 - **Money in SQLite.** SQLite has no decimal type, and EF stores `decimal` as TEXT, which sorts
   `"10.00"` before `"9.99"`. Price is stored as integer cents (`PriceCents`), which keeps money exact and
   sorting numeric. A test covers this.
