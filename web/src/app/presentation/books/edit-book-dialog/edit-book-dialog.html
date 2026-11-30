@@ -1,0 +1,41 @@
+<p-dialog
+  header="Edit book"
+  [visible]="visible()"
+  (visibleChange)="!$event && close()"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '40rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  @if (book(); as current) {
+    <div class="mb-5 flex gap-4 rounded-lg bg-surface-50 p-3">
+      <app-book-cover class="h-24 w-16 shrink-0" [src]="current.coverUrl" [title]="current.title" />
+      <div class="min-w-0">
+        <div class="font-semibold">{{ current.title }}</div>
+        <div class="text-sm">{{ current.author }}</div>
+        <div class="mt-1 text-xs text-muted-color">
+          {{ current.publishedYear ?? 'Year unknown' }}
+          @if (current.isbn) {
+            · ISBN {{ current.isbn }}
+          }
+          · From Open Library (read-only)
+        </div>
+      </div>
+    </div>
+
+    @if (saveError(); as error) {
+      @if (error.kind !== 'validation') {
+        <p-message severity="error" styleClass="mb-4">{{ error.message }}</p-message>
+      }
+    }
+
+    <form (ngSubmit)="save()">
+      <app-store-details-form [form]="form" />
+    </form>
+  }
+
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="close()" />
+    <p-button label="Save" icon="pi pi-check" [loading]="saving()" (onClick)="save()" />
+  </ng-template>
+</p-dialog>

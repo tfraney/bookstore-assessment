@@ -1,0 +1,127 @@
+<main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold">Inventory</h1>
+      <p class="text-sm text-muted-color">
+        {{ store.totalCount() }} {{ store.totalCount() === 1 ? 'book' : 'books' }}
+        @if (store.selectedGenre(); as genre) {
+          in {{ genre | genreLabel }}
+        }
+      </p>
+    </div>
+    <p-button label="Add book" icon="pi pi-plus" (onClick)="addDialogOpen.set(true)" />
+  </div>
+
+  @if (store.status() === 'error') {
+    <p-message severity="error" styleClass="mb-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <span>Could not load books: {{ store.error()?.message }}</span>
+        <p-button label="Retry" size="small" severity="danger" [outlined]="true" (onClick)="store.reload()" />
+      </div>
+    </p-message>
+  }
+
+  <div class="overflow-hidden rounded-xl border border-surface-200 bg-white shadow-sm">
+    <p-table
+      [value]="$any(store.books())"
+      dataKey="id"
+      [lazy]="true"
+      (onLazyLoad)="onLazyLoad($event)"
+      [loading]="store.loading()"
+      [paginator]="true"
+      [rows]="store.query().pageSize"
+      [first]="first()"
+      [totalRecords]="store.totalCount()"
+      [rowsPerPageOptions]="[5, 10, 25, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first}–{last} of {totalRecords}"
+      [sortField]="store.query().sortBy"
+      [sortOrder]="sortOrder()"
+      [tableStyle]="{ 'min-width': '56rem' }"
+    >
+      <ng-template #header>
+        <tr>
+          <th class="w-16"><span class="sr-only">Cover</span></th>
+          <th pSortableColumn="title">Title <p-sortIcon field="title" /></th>
+          <th pSortableColumn="author">Author <p-sortIcon field="author" /></th>
+          <th pSortableColumn="publishedYear" class="w-28">Year <p-sortIcon field="publishedYear" /></th>
+          <th pSortableColumn="genre" class="w-36">Genre <p-sortIcon field="genre" /></th>
+          <th pSortableColumn="price" class="w-28 text-right">Price <p-sortIcon field="price" /></th>
+          <th pSortableColumn="stock" class="w-28 text-right">Stock <p-sortIcon field="stock" /></th>
+          <th class="w-28"><span class="sr-only">Actions</span></th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-book>
+        <tr>
+          <td><app-book-cover class="h-16 w-11" [src]="book.coverUrl" [title]="book.title" /></td>
+          <td>
+            <div class="font-medium">{{ book.title }}</div>
+            @if (book.isbn) {
+              <div class="text-xs text-muted-color">ISBN {{ book.isbn }}</div>
+            }
+          </td>
+          <td>{{ book.author }}</td>
+          <td>{{ book.publishedYear ?? '—' }}</td>
+          <td><p-tag [value]="book.genre | genreLabel" severity="secondary" /></td>
+          <td class="text-right tabular-nums">{{ book.price | currency: 'USD' }}</td>
+          <td class="text-right tabular-nums">
+            @if (book.stock === 0) {
+              <p-tag value="Out of stock" severity="warn" />
+            } @else {
+              {{ book.stock }}
+            }
+          </td>
+          <td>
+            <div class="flex justify-end gap-1">
+              <p-button
+                icon="pi pi-pencil"
+                [text]="true"
+                [rounded]="true"
+                severity="secondary"
+                [ariaLabel]="'Edit ' + book.title"
+                (onClick)="editing.set(book)"
+              />
+              <p-button
+                icon="pi pi-trash"
+                [text]="true"
+                [rounded]="true"
+                severity="danger"
+                [ariaLabel]="'Delete ' + book.title"
+                [loading]="deletingId() === book.id"
+                (onClick)="confirmDelete(book)"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="8">
+            @if (store.status() === 'loaded') {
+              <div class="flex flex-col items-center gap-3 py-12 text-center">
+                <i class="pi pi-inbox text-4xl text-surface-400" aria-hidden="true"></i>
+                <p class="text-muted-color">
+                  @if (store.selectedGenre(); as genre) {
+                    No {{ genre | genreLabel }} books in the store yet.
+                  } @else {
+                    The store is empty.
+                  }
+                </p>
+                <p-button label="Add a book" icon="pi pi-plus" [outlined]="true" (onClick)="addDialogOpen.set(true)" />
+              </div>
+            } @else {
+              <div class="py-12"></div>
+            }
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</main>
+
+<app-add-book-dialog [(visible)]="addDialogOpen" />
+<app-edit-book-dialog [(book)]="editing" />
+<p-toast position="bottom-right" />
+<p-confirmdialog />

@@ -1,0 +1,130 @@
+<p-dialog
+  [header]="selected() ? 'Add book: store details' : 'Add book: find it in Open Library'"
+  [(visible)]="visible"
+  [modal]="true"
+  [draggable]="false"
+  [dismissableMask]="true"
+  (onHide)="onHide()"
+  [style]="{ width: '40rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  @if (selected(); as entry) {
+    <!-- Step 2: store-owned fields -->
+    <div class="mb-5 flex gap-4 rounded-lg bg-surface-50 p-3">
+      <app-book-cover class="h-24 w-16 shrink-0" [src]="entry.coverUrl" [title]="entry.title" />
+      <div class="min-w-0">
+        <div class="font-semibold">{{ entry.title }}</div>
+        <div class="text-sm">{{ entry.author }}</div>
+        <div class="mt-1 text-xs text-muted-color">
+          {{ entry.publishedYear ?? 'Year unknown' }}
+          @if (entry.isbn) {
+            · ISBN {{ entry.isbn }}
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (saveError(); as error) {
+      @if (error.kind !== 'validation') {
+        <p-message severity="error" styleClass="mb-4">{{ error.message }}</p-message>
+      }
+    }
+
+    <form (ngSubmit)="save()">
+      <app-store-details-form [form]="form" />
+    </form>
+  } @else {
+    <!-- Step 1: search the catalog -->
+    <p-iconfield class="mb-4 block">
+      <p-inputicon styleClass="pi pi-search" />
+      <input
+        pInputText
+        type="search"
+        [formControl]="term"
+        (keydown.enter)="searchNow()"
+        placeholder="Title, author or ISBN"
+        aria-label="Search Open Library"
+        class="w-full"
+        autofocus
+      />
+    </p-iconfield>
+
+    @switch (search.status()) {
+      @case ('idle') {
+        <p class="py-8 text-center text-sm text-muted-color">
+          Type at least {{ minLength }} characters to search Open Library.
+        </p>
+      }
+      @case ('searching') {
+        <div class="flex flex-col gap-3" aria-busy="true" aria-label="Searching">
+          @for (row of [1, 2, 3]; track row) {
+            <div class="flex gap-3">
+              <p-skeleton width="2.75rem" height="4rem" />
+              <div class="flex flex-1 flex-col gap-2 pt-1">
+                <p-skeleton width="70%" />
+                <p-skeleton width="40%" />
+              </div>
+            </div>
+          }
+        </div>
+      }
+      @case ('error') {
+        <p-message severity="error">
+          <div class="flex flex-wrap items-center gap-3">
+            <span>
+              @if (search.error()?.kind === 'unavailable') {
+                Open Library is slow or unavailable right now.
+              } @else {
+                {{ search.error()?.message }}
+              }
+            </span>
+            <p-button label="Try again" size="small" severity="danger" [outlined]="true" (onClick)="search.retry()" />
+          </div>
+        </p-message>
+      }
+      @case ('done') {
+        @if (search.noResults()) {
+          <p class="py-8 text-center text-sm text-muted-color">
+            No books matched "{{ search.term() }}". Try a different title, author or ISBN.
+          </p>
+        } @else {
+          <p-listbox
+            [options]="$any(search.results())"
+            optionLabel="title"
+            optionDisabled="alreadyInStore"
+            (onChange)="choose($event.value)"
+            [listStyle]="{ 'max-height': '22rem' }"
+            ariaLabel="Search results"
+            class="w-full"
+          >
+            <ng-template #item let-entry>
+              <div class="flex w-full items-center gap-3">
+                <app-book-cover class="h-16 w-11 shrink-0" [src]="entry.coverUrl" [title]="entry.title" />
+                <div class="min-w-0 flex-1">
+                  <div class="truncate font-medium">{{ entry.title }}</div>
+                  <div class="truncate text-sm">{{ entry.author }}</div>
+                  <div class="text-xs text-muted-color">{{ entry.publishedYear ?? 'Year unknown' }}</div>
+                </div>
+                @if (entry.alreadyInStore) {
+                  <p-tag value="In store" severity="secondary" />
+                }
+              </div>
+            </ng-template>
+          </p-listbox>
+          <p class="mt-2 text-xs text-muted-color">
+            Showing {{ search.results().length }} of {{ search.totalCount() }} matches.
+          </p>
+        }
+      }
+    }
+  }
+
+  <ng-template #footer>
+    @if (selected()) {
+      <p-button label="Back" icon="pi pi-arrow-left" severity="secondary" [text]="true" (onClick)="backToSearch()" />
+      <p-button label="Save" icon="pi pi-check" [loading]="saving()" (onClick)="save()" />
+    } @else {
+      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="visible.set(false)" />
+    }
+  </ng-template>
+</p-dialog>

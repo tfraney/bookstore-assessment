@@ -1,0 +1,68 @@
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-3" [formGroup]="form()">
+  <div class="flex flex-col gap-1 sm:col-span-1">
+    <label for="genre" class="text-sm font-medium">Genre *</label>
+    <p-select
+      inputId="genre"
+      formControlName="genre"
+      [options]="genreOptions"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Choose a genre"
+      appendTo="body"
+      [invalid]="!!errorFor(form().controls.genre)"
+      fluid
+    />
+    @if (errorFor(form().controls.genre); as message) {
+      <small class="text-red-600">{{ message }}</small>
+    }
+  </div>
+
+  <div class="flex flex-col gap-1">
+    <label for="price" class="text-sm font-medium">Price *</label>
+    <p-inputnumber
+      inputId="price"
+      formControlName="price"
+      mode="currency"
+      currency="USD"
+      locale="en-US"
+      [min]="0"
+      [max]="10000"
+      [invalid]="!!errorFor(form().controls.price)"
+      fluid
+    />
+    @if (errorFor(form().controls.price); as message) {
+      <small class="text-red-600">{{ message }}</small>
+    }
+  </div>
+
+  <div class="flex flex-col gap-1">
+    <label for="stock" class="text-sm font-medium">Stock</label>
+    <p-inputnumber
+      inputId="stock"
+      formControlName="stock"
+      [min]="0"
+      [max]="100000"
+      [showButtons]="true"
+      [invalid]="!!errorFor(form().controls.stock)"
+      fluid
+    />
+    @if (errorFor(form().controls.stock); as message) {
+      <small class="text-red-600">{{ message }}</small>
+    }
+  </div>
+
+  <div class="flex flex-col gap-1 sm:col-span-3">
+    <label for="description" class="text-sm font-medium">Description <span class="text-muted-color font-normal">(optional)</span></label>
+    <textarea
+      id="description"
+      pTextarea
+      formControlName="description"
+      rows="3"
+      [invalid]="!!errorFor(form().controls.description)"
+      class="w-full"
+    ></textarea>
+    @if (errorFor(form().controls.description); as message) {
+      <small class="text-red-600">{{ message }}</small>
+    }
+  </div>
+</div>
