@@ -121,7 +121,10 @@
   </div>
 </main>
 
-<app-add-book-dialog [(visible)]="addDialogOpen" />
-<app-edit-book-dialog [(book)]="editing" />
+<!-- Dialogs are split into their own chunk and fetched once the page is idle. -->
+@defer (on idle) {
+  <app-add-book-dialog [(visible)]="addDialogOpen" />
+  <app-edit-book-dialog [(book)]="editing" />
+}
 <p-toast position="bottom-right" />
 <p-confirmdialog />
