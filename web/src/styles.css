@@ -1,1 +1,24 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Layer order: Tailwind's theme/base first, then PrimeNG's component styles,
+ * then Tailwind utilities last so utility classes can adjust PrimeNG components.
+ */
+@layer theme, base, primeng, components, utilities;
+
+@import 'tailwindcss';
+@import 'tailwindcss-primeui';
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-surface-50 text-surface-800 antialiased;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
