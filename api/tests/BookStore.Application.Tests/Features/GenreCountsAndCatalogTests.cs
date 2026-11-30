@@ -1,6 +1,6 @@
-using BookStore.Application.Abstractions.Catalog;
-using BookStore.Application.Features.Books.GetGenreCounts;
-using BookStore.Application.Features.Catalog.SearchCatalog;
+using BookStore.Application.Features.Catalog;
+using BookStore.Application.Features.Books.Queries.GetGenreCounts;
+using BookStore.Application.Features.Catalog.Queries.SearchCatalog;
 using BookStore.Application.Tests.Support;
 using BookStore.Domain.Books;
 using FluentValidation;

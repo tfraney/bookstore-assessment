@@ -1,4 +1,5 @@
-using BookStore.Application.Features.Books.GetBooks;
+using BookStore.Application.Features.Books;
+using BookStore.Application.Features.Books.Queries.GetBooks;
 using BookStore.Application.Tests.Support;
 using BookStore.Domain.Books;
 

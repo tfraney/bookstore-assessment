@@ -1,5 +1,5 @@
 using BookStore.Application.Common.Exceptions;
-using BookStore.Application.Features.Books.AddBook;
+using BookStore.Application.Features.Books.Commands.AddBook;
 using BookStore.Application.Tests.Support;
 using BookStore.Domain.Books;
 using FluentValidation;

@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
-using BookStore.Application.Abstractions.Catalog;
+using BookStore.Application.Features.Catalog;
 using Microsoft.Extensions.Logging;
 
 namespace BookStore.Infrastructure.Catalog.OpenLibrary;

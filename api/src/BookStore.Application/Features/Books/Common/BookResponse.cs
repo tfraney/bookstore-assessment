@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using BookStore.Domain.Books;
 
 namespace BookStore.Application.Features.Books.Common;
@@ -16,21 +15,16 @@ public sealed record BookResponse(
     decimal Price,
     int Stock)
 {
-    /// <summary>Projection usable inside EF Core queries, so only needed columns are read.</summary>
-    public static readonly Expression<Func<Book, BookResponse>> Projection = b => new BookResponse(
-        b.Id,
-        b.Title,
-        b.Author,
-        b.Isbn,
-        b.PublishedYear,
-        b.CoverUrl,
-        b.OpenLibraryKey,
-        b.Description,
-        b.Genre,
-        b.Price,
-        b.Stock);
-
-    private static readonly Func<Book, BookResponse> Compiled = Projection.Compile();
-
-    public static BookResponse From(Book book) => Compiled(book);
+    public static BookResponse From(Book book) => new(
+        book.Id,
+        book.Title,
+        book.Author,
+        book.Isbn,
+        book.PublishedYear,
+        book.CoverUrl,
+        book.OpenLibraryKey,
+        book.Description,
+        book.Genre,
+        book.Price,
+        book.Stock);
 }

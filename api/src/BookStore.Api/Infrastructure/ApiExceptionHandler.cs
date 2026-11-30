@@ -1,4 +1,4 @@
-using BookStore.Application.Abstractions.Catalog;
+using BookStore.Application.Features.Catalog;
 using BookStore.Application.Common.Exceptions;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;

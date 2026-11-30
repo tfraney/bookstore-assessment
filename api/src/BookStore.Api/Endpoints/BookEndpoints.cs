@@ -1,12 +1,13 @@
 using BookStore.Application.Abstractions.Messaging;
 using BookStore.Application.Common;
-using BookStore.Application.Features.Books.AddBook;
+using BookStore.Application.Features.Books;
+using BookStore.Application.Features.Books.Commands.AddBook;
 using BookStore.Application.Features.Books.Common;
-using BookStore.Application.Features.Books.DeleteBook;
-using BookStore.Application.Features.Books.GetBookById;
-using BookStore.Application.Features.Books.GetBooks;
-using BookStore.Application.Features.Books.GetGenreCounts;
-using BookStore.Application.Features.Books.UpdateBook;
+using BookStore.Application.Features.Books.Commands.DeleteBook;
+using BookStore.Application.Features.Books.Queries.GetBookById;
+using BookStore.Application.Features.Books.Queries.GetBooks;
+using BookStore.Application.Features.Books.Queries.GetGenreCounts;
+using BookStore.Application.Features.Books.Commands.UpdateBook;
 using BookStore.Domain.Books;
 using Microsoft.AspNetCore.Http.HttpResults;
 

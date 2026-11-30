@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text;
-using BookStore.Application.Abstractions.Catalog;
+using BookStore.Application.Features.Catalog;
 using BookStore.Infrastructure.Catalog.OpenLibrary;
 using Microsoft.Extensions.Logging.Abstractions;
 

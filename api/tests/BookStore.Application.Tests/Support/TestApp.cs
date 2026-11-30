@@ -1,6 +1,7 @@
-using BookStore.Application.Abstractions.Catalog;
+using BookStore.Application.Features.Catalog;
 using BookStore.Application.Abstractions.Messaging;
-using BookStore.Application.Abstractions.Persistence;
+using BookStore.Application.Features.Books;
+using BookStore.Infrastructure.Books;
 using BookStore.Domain.Books;
 using BookStore.Infrastructure.Persistence;
 using Microsoft.Data.Sqlite;
@@ -29,8 +30,7 @@ public sealed class TestApp : IAsyncDisposable
         services.AddApplication();
         services.AddSingleton(TimeProvider.System);
         services.AddDbContext<BookStoreDbContext>(options => options.UseSqlite(_connection));
-        services.AddScoped<IBookStoreDbContext>(sp => sp.GetRequiredService<BookStoreDbContext>());
-        services.AddScoped<IBookStatistics, BookStatistics>();
+        services.AddScoped<IBookRepository, BookRepository>();
         services.AddSingleton<IBookCatalog>(Catalog);
         _provider = services.BuildServiceProvider();
 

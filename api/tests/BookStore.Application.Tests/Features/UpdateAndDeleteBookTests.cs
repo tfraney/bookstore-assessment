@@ -1,7 +1,7 @@
 using BookStore.Application.Common.Exceptions;
-using BookStore.Application.Features.Books.DeleteBook;
-using BookStore.Application.Features.Books.GetBookById;
-using BookStore.Application.Features.Books.UpdateBook;
+using BookStore.Application.Features.Books.Commands.DeleteBook;
+using BookStore.Application.Features.Books.Queries.GetBookById;
+using BookStore.Application.Features.Books.Commands.UpdateBook;
 using BookStore.Application.Tests.Support;
 using BookStore.Domain.Books;
 

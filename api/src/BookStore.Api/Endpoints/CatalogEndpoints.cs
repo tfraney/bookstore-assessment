@@ -1,5 +1,5 @@
 using BookStore.Application.Abstractions.Messaging;
-using BookStore.Application.Features.Catalog.SearchCatalog;
+using BookStore.Application.Features.Catalog.Queries.SearchCatalog;
 
 namespace BookStore.Api.Endpoints;
 

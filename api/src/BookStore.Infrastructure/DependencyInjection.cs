@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
-using BookStore.Application.Abstractions.Catalog;
-using BookStore.Application.Abstractions.Persistence;
+using BookStore.Application.Features.Books;
+using BookStore.Application.Features.Catalog;
+using BookStore.Infrastructure.Books;
 using BookStore.Infrastructure.Catalog.OpenLibrary;
 using BookStore.Infrastructure.Persistence;
 using BookStore.Infrastructure.Persistence.Seeding;
@@ -29,8 +30,7 @@ public static class DependencyInjection
                                ?? throw new InvalidOperationException("Connection string 'BookStore' is missing.");
 
         services.AddDbContext<BookStoreDbContext>(options => options.UseSqlite(connectionString));
-        services.AddScoped<IBookStoreDbContext>(sp => sp.GetRequiredService<BookStoreDbContext>());
-        services.AddScoped<IBookStatistics, BookStatistics>();
+        services.AddScoped<IBookRepository, BookRepository>();
         services.AddScoped<BookSeeder>();
     }
 
